@@ -12,7 +12,13 @@ fi
 ./scripts/build-engine.sh
 
 echo "Generating Xcode project with xcodegen..."
+CONFIG_CHECKSUMS="$(shasum -a 256 macos/Config/*.plist macos/Config/*.entitlements)"
 xcodegen generate --spec macos/project.yml
+# Generation must not replace our component descriptors or signing entitlements.
+if [[ "$CONFIG_CHECKSUMS" != "$(shasum -a 256 macos/Config/*.plist macos/Config/*.entitlements)" ]]; then
+  echo "XcodeGen overwrote checked-in macOS metadata or entitlements." >&2
+  exit 1
+fi
 
 echo "Building SamplerFFT.app and SamplerFFTAU.appex (arm64 Release)..."
 xcodebuild \
@@ -30,6 +36,7 @@ APP_SRC="build/DerivedData/Build/Products/Release/SamplerFFT.app"
 APP_DST="build/macos-arm64/SamplerFFT.app"
 rm -rf "$APP_DST"
 cp -R "$APP_SRC" "$APP_DST"
+python3 scripts/check-macos-metadata.py "$APP_DST"
 
 echo "Packaging build/SamplerFFT-macos-arm64.zip..."
 rm -f build/SamplerFFT-macos-arm64.zip

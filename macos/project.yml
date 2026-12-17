@@ -22,12 +22,12 @@ targets:
     sources:
       - path: AudioUnit
       - path: Editor
-    info:
-      path: Config/AU-Info.plist
-    entitlements:
-      path: Config/AU.entitlements
     settings:
       base:
+        # Reference the checked-in files. XcodeGen's info/entitlements blocks
+        # generate and overwrite them, dropping NSExtension and sandbox keys.
+        INFOPLIST_FILE: Config/AU-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/AU.entitlements
         PRODUCT_BUNDLE_IDENTIFIER: com.samplerfft.app.au
         PRODUCT_NAME: SamplerFFTAU
         SKIP_INSTALL: YES
@@ -47,12 +47,10 @@ targets:
       - path: Standalone
       - path: AudioUnit
       - path: Editor
-    info:
-      path: Config/App-Info.plist
-    entitlements:
-      path: Config/App.entitlements
     settings:
       base:
+        INFOPLIST_FILE: Config/App-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/App.entitlements
         PRODUCT_BUNDLE_IDENTIFIER: com.samplerfft.app
         PRODUCT_NAME: SamplerFFT
     dependencies:

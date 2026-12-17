@@ -16,6 +16,7 @@ BUILD_DIR := build/$(TARGET)
 all: test build-lib build-cli test-c-abi
 
 test:
+	python3 -m unittest discover -s tests/packaging
 	$(ODIN) test tests/dsp -collection:sfft=packages
 	$(ODIN) test tests/engine -collection:sfft=packages
 

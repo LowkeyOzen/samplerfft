@@ -12,3 +12,4 @@ macos/SamplerFFT.xcodeproj/
 .env
 .env.*
 !.env.example
+__pycache__/
