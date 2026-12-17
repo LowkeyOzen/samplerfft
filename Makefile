@@ -11,7 +11,7 @@ endif
 
 BUILD_DIR := build/$(TARGET)
 
-.PHONY: all test build-lib build-cli test-c-abi smoke-render clean
+.PHONY: all test build-lib build-cli test-c-abi test-macos-au smoke-render clean
 
 all: test build-lib build-cli test-c-abi
 
@@ -29,6 +29,10 @@ build-cli:
 test-c-abi: build-lib
 	$(CC) -std=c11 -Wall -Wextra -Werror -Iinclude tests/interop/c_abi_test.c $(BUILD_DIR)/libsamplerfft.a -lm -lpthread -o $(BUILD_DIR)/c_abi_test
 	./$(BUILD_DIR)/c_abi_test
+
+test-macos-au: build-lib
+	$(CC) -fobjc-arc -Wall -Wextra -Iinclude -Imacos/AudioUnit tests/interop/audio_unit_test.m macos/AudioUnit/SFFTAudioUnit.m macos/AudioUnit/SFFTAudioFileLoader.m $(BUILD_DIR)/libsamplerfft.a -framework Foundation -framework AudioToolbox -framework AVFoundation -o $(BUILD_DIR)/audio_unit_test
+	./$(BUILD_DIR)/audio_unit_test
 
 smoke-render: build-cli
 	python3 -c 'import math, struct, wave; w=wave.open("/tmp/sfft_smoke_in.wav","w"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(44100); w.writeframes(b"".join(struct.pack("<h", int(16000*math.sin(2*math.pi*440*i/44100))) for i in range(44100))); w.close()'

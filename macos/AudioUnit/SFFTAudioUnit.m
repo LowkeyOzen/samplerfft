@@ -154,6 +154,12 @@ typedef struct SFFTRenderContext {
     return NO;
 }
 
+- (NSArray<NSNumber *> *)channelCapabilities {
+    // AUAudioUnit's default (-1, -1) promises arbitrarily many matched channels.
+    // The Odin engine and our buses support mono->mono and stereo->stereo only.
+    return @[@1, @1, @2, @2];
+}
+
 - (BOOL)shouldChangeToFormat:(AVAudioFormat *)format forBus:(AUAudioUnitBus *)bus {
     return [super shouldChangeToFormat:format forBus:bus]
         && format.commonFormat == AVAudioPCMFormatFloat32

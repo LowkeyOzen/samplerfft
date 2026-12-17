@@ -55,6 +55,9 @@ jobs:
       - name: Run C ABI Interop Test
         run: make test-c-abi
 
+      - name: Test Native Audio Unit Negotiation and Rendering
+        run: make test-macos-au
+
       - name: Build macOS Standalone App & AUv3 Extension
         run: ./scripts/build-macos.sh
 
