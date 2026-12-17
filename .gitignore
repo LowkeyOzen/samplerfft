@@ -1,0 +1,14 @@
+build/
+macos/SamplerFFT.xcodeproj/
+*.a
+*.o
+*.dSYM/
+.DS_Store
+*.tmp.wav
+/tmp_test_*.wav
+.agents/
+.aws/
+.codex/
+.env
+.env.*
+!.env.example

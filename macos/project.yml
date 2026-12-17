@@ -1,0 +1,67 @@
+name: SamplerFFT
+options:
+  bundleIdPrefix: com.samplerfft
+  deploymentTarget:
+    macOS: "26.0"
+settings:
+  base:
+    ARCHS: arm64
+    CLANG_ENABLE_OBJC_ARC: YES
+    MACOSX_DEPLOYMENT_TARGET: "26.0"
+    HEADER_SEARCH_PATHS:
+      - "$(SRCROOT)/../include"
+    LIBRARY_SEARCH_PATHS:
+      - "$(SRCROOT)/../build/macos-arm64"
+    OTHER_LDFLAGS:
+      - "-lsamplerfft"
+
+targets:
+  SamplerFFTAU:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: AudioUnit
+      - path: Editor
+    info:
+      path: Config/AU-Info.plist
+    entitlements:
+      path: Config/AU.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.samplerfft.app.au
+        PRODUCT_NAME: SamplerFFTAU
+        SKIP_INSTALL: YES
+    dependencies:
+      - sdk: AudioToolbox.framework
+      - sdk: AVFoundation.framework
+      - sdk: CoreAudioKit.framework
+      - sdk: AppKit.framework
+      - sdk: Foundation.framework
+      - sdk: QuartzCore.framework
+      - sdk: UniformTypeIdentifiers.framework
+
+  SamplerFFT:
+    type: application
+    platform: macOS
+    sources:
+      - path: Standalone
+      - path: AudioUnit
+      - path: Editor
+    info:
+      path: Config/App-Info.plist
+    entitlements:
+      path: Config/App.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.samplerfft.app
+        PRODUCT_NAME: SamplerFFT
+    dependencies:
+      - target: SamplerFFTAU
+        embed: true
+      - sdk: AudioToolbox.framework
+      - sdk: AVFoundation.framework
+      - sdk: CoreAudioKit.framework
+      - sdk: AppKit.framework
+      - sdk: Foundation.framework
+      - sdk: QuartzCore.framework
+      - sdk: UniformTypeIdentifiers.framework

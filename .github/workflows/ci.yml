@@ -1,0 +1,75 @@
+name: SamplerFFT CI
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  linux-dsp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Odin
+        run: |
+          ODIN_URL=$(python3 -c 'import json, urllib.request; rel = json.load(urllib.request.urlopen("https://api.github.com/repos/odin-lang/Odin/releases/latest")); urls = [a["browser_download_url"] for a in rel["assets"] if a["name"].endswith(".tar.gz") and "linux" in a["name"] and "arm64" not in a["name"]]; print(urls[0])')
+          echo "Downloading ${ODIN_URL}"
+          curl -fL "${ODIN_URL}" -o /tmp/odin.tar.gz
+          mkdir -p "$HOME/odin"
+          tar -xzf /tmp/odin.tar.gz -C "$HOME/odin" --strip-components=1
+          echo "$HOME/odin" >> "$GITHUB_PATH"
+
+      - name: Run Odin DSP & Engine Tests
+        run: make test
+
+      - name: Build Static Library & CLI
+        run: make build-lib build-cli
+
+      - name: Run C ABI Interop Test
+        run: make test-c-abi
+
+      - name: Run Offline CLI Smoke Test
+        run: make smoke-render
+
+  macos-auv3:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Odin and XcodeGen
+        run: brew install odin xcodegen
+
+      - name: Show Tool Versions
+        run: |
+          odin version
+          xcodebuild -version
+          xcodegen --version
+
+      - name: Run Odin DSP & Engine Tests
+        run: make test
+
+      - name: Run C ABI Interop Test
+        run: make test-c-abi
+
+      - name: Build macOS Standalone App & AUv3 Extension
+        run: ./scripts/build-macos.sh
+
+      - name: Validate AUv3 with auval
+        run: ./scripts/validate-au.sh
+
+      - name: Upload macOS Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SamplerFFT-macos-arm64
+          path: build/SamplerFFT-macos-arm64.zip
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/SamplerFFT-macos-arm64.zip
